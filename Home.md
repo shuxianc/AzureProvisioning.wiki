@@ -20,5 +20,27 @@ Several different Azure services are involved in this solution.
 
 One way to create this Azure based system is to create each service separately and connect them manually. If we think carefully, this manually process is both tedious and error-prone. For example, you need to first create an Event Hub and a blob container before creating the Azure Stream Analytics. Because a Stream Analytics job need both input (Event Hub) and output (blob container) information before it could be created. To create an EventHub, we need to first create an Azure Service Bus namespace. To create a blob container, we need to first create an Azure Storage Account. If we would like to roll out a "setup" program for this solution, obviously we will not want to repeat this manually setup process every time.
 
-Now we could have a more elegant way to set up systems like this using AzureProvisioning.
+Now we could have a more elegant way to set up systems like this using **AzureProvisioning**.
 
+The key idea of AzureProvisioning is to model the set up process of each Azure based cloud system as a DAG (Directed Acyclic Graph). This graph is composed by different Azure services. Each service will be a node in the graph.
+
+## Examples
+We will provide three different examples to demonstrate the idea of a set up DAG.
+
+### Example 1: Simple system with just two Event Hubs
+Say we only want to create two Event Hubs on Azure to serve as message queues for our system. The DAG for this simple system would be look like this:
+
+![A simple system with two Event Hubs](http://scshare.blob.core.windows.net/images/Example1.jpg)
+
+To create a system like above, we could first create three different nodes, and then connect them as shown by the graph.
+
+            var sbst = new ServiceBusNamespaceSetting("yournamespace", LayerType.Ingestion, "Central US");
+            var ehst1 = new EventHubSetting("youreventhub1", LayerType.Ingestion, "Central US", 8);
+            var ehst2 = new EventHubSetting("youreventhub2", LayerType.Ingestion, "Central US", 8);
+            var nodesb = new Vertex<ResourceSetting>(sbst);
+            var nodeeh1 = new Vertex<ResourceSetting>(ehst1);
+            var nodeeh2 = new Vertex<ResourceSetting>(ehst2);
+            nodesb.AddChild(nodeeh1);
+            nodesb.AddChild(nodeeh2);
+
+            var allTask = factory.ResolveTasks(cred, new List<Vertex<ResourceSetting>>() { nodesb });
