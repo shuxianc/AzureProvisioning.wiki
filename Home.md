@@ -1,6 +1,6 @@
 # Introduction to AzureProvisioning
 ## Overview
-AzureProvisioning is a C# class library which helps you to provision an Microsoft Azure based cloud solution both elegantly and efficiently.
+AzureProvisioning is a C# class library which helps you to provision a Microsoft Azure based cloud solution both elegantly and efficiently.
 
 Usually, a real-life Azure cloud solution would be composed of several different kinds of Azure services.
 For example, here is a typical IoT solution implemented based on Microsoft Azure:
@@ -18,7 +18,7 @@ Several different Azure services are involved in this solution.
 + Azure Stream Analytics
 + Azure blob Storage
 
-One way to create this Azure based system is to create each service separately and connect them manually. If we think carefully, this manually process is both tedious and error-prone. For example, you need to first create an EventHub and a blob container before creating the Azure Stream Analytics. Because a Stream Analytics job need both input (Event Hub) and output (blob container) information before it could be created. To create an EventHub, we need to first create an Azure Service Bus namespace. To create a blob container, we need to first create an Azure Storage Account. If we would like to roll out a "setup" program for this solution, obviously we will not want to repeat this manually setup process every time.
+One way to create this Azure based system is to create each service separately and connect them manually. If we think carefully, this manually process is both tedious and error-prone. For example, you need to first create an Event Hub and a blob container before creating the Azure Stream Analytics. Because a Stream Analytics job need both input (Event Hub) and output (blob container) information before it could be created. To create an EventHub, we need to first create an Azure Service Bus namespace. To create a blob container, we need to first create an Azure Storage Account. If we would like to roll out a "setup" program for this solution, obviously we will not want to repeat this manually setup process every time.
 
 Now we could have a more elegant way to set up systems like this using AzureProvisioning.
 
