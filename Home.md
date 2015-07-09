@@ -32,7 +32,7 @@ Say we only want to create two Event Hubs on Azure to serve as message queues fo
 
 ![A simple system with two Event Hubs](http://scshare.blob.core.windows.net/images/Example1.jpg)
 
-To create a system like above, we could first create three different nodes, and then connect them as shown by the graph.
+Note that the direction of edges in the graph represents the dependencies of different services. In this case, we need to first create a Service Bus namespace, then create two Event Hubs under this newly created namespace. That's why both edges are from Namespace to Event Hub. To create a system like above, we could first create three different nodes, and then connect them as shown by the graph.
 
             var sbst = new ServiceBusNamespaceSetting("yournamespace", LayerType.Ingestion, "Central US");
             var ehst1 = new EventHubSetting("youreventhub1", LayerType.Ingestion, "Central US", 8);
@@ -43,4 +43,43 @@ To create a system like above, we could first create three different nodes, and 
             nodesb.AddChild(nodeeh1);
             nodesb.AddChild(nodeeh2);
 
+            var factory = AzureTaskFactory.Instance;
             var allTask = factory.ResolveTasks(cred, new List<Vertex<ResourceSetting>>() { nodesb });
+
+The first three lines of code instantiates individual settings for each Azure services we are about to create. Then we wrap each setting inside a Vertex object. After that we connect both Event Hub 1 and Event Hub 2 as child node of service bus namespace node. Once we have correctly connected nodes and built the DAG, we could then start to set up these services. We call factory.ResolveTasks to resolve the dependencies described by the DAG, and return an awaitable **AzureTask**, which we could kick off at any time in our code to start set up or provisioning the actual system. To kick off an AzureTask, you could simply await its "ServiceCreated" member:
+
+            await allTask.ServiceCreated;
+
+### Example 2: Storage Adapter based on Stream Analytics
+A typical scenario on Azure is to build an archive system, which could persist incoming messages to Azure storage.
+
+![Scenario for Example 2](http://scshare.blob.core.windows.net/images/Example2_1.jpg)
+
+In this cloud system, an Azure Stream Analytics job will consume messages in Event Hub and then store these messages into Azure Blob Storage. The DAG for this system looks like this:
+
+![DAG for Example 2](http://scshare.blob.core.windows.net/images/Example2_2.jpg)
+
+As shown by the graph, we need to first create a Service Bus Namespace, a Resource Group, a Storage Account. Then we could create an Event Hub and a blob container. Finally we create a Stream Analytics Job under the newly created Resource Group, and the job will use the newly created Event Hub and Blob Container as input/output. Code for the whole process looks like this:
+
+            var sbst = new ServiceBusNamespaceSetting("yournamespace", LayerType.Default, "Central US");
+            var ehst = new EventHubSetting("youreventhub" + suffix, LayerType.Ingestion, "Central US", 8);
+            var nodesb = new Vertex<ResourceSetting>(sbst);
+            var nodeeh = new Vertex<ResourceSetting>(ehst);
+            nodesb.AddChild(nodeeh);
+
+            var stost = new StorageAccountSetting("yourstorageaccount", LayerType.Default, "Central US");
+            var bcst = new BlobContainerSetting("yourblobcontainer" + suffix, LayerType.RawArchive, "Central US");
+            var nodesto = new Vertex<ResourceSetting>(stost);
+            var nodebc = new Vertex<ResourceSetting>(bcst);
+            nodesto.AddChild(nodebc);
+
+            var rgst = new ResourceGroupSetting("yourresourcegroup", LayerType.Default, "Central US");
+            var sast = new StreamAnalyticsSetting("yourstreamanalytics" + suffix, LayerType.Transformation, "Central US");
+            var noderg = new Vertex<ResourceSetting>(rgst);
+            var nodesa = new Vertex<ResourceSetting>(sast);
+            noderg.AddChild(nodesa);
+
+            nodeeh.AddChild(nodesa);
+            nodebc.AddChild(nodesa);
+
+            var allTask = factory.ResolveTasks(cred, new List<Vertex<ResourceSetting>>() { nodesb, nodesto, noderg });
