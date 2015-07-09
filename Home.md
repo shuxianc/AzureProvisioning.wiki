@@ -83,3 +83,28 @@ As shown by the graph, we need to first create a Service Bus Namespace, a Resour
             nodebc.AddChild(nodesa);
 
             var allTask = factory.ResolveTasks(cred, new List<Vertex<ResourceSetting>>() { nodesb, nodesto, noderg });
+
+
+### Example 3: An IoT solution based on Azure
+In this example we use the same architecture as what we have showed earlier:
+
+![Typical IoT solution based on Microsoft Azure](http://scshare.blob.core.windows.net/images/IoT_solution.jpg)
+
+Obviously even more Azure services are involved in this system. If we look into this system, we could decompose it and build a DAG looks like this:
+
+![DAG for Example 3](http://scshare.blob.core.windows.net/images/Example3.jpg)
+
+The code for this DAG is not available right now, since I am still working on the wrapper code for Azure Data Factory. But you could get the idea of how to create a DAG like this using AzureProvisioning.
+
+## Summary
+
+Currently AzureProvisioning has suppoort for the following Azure services. 
+
+* Storage Account
+* Blob Container
+* Service Bus Namespace
+* Event Hub
+* Resource Group
+* Stream Analytics
+
+I'll keep updating supported services to make this library more useful for different scenarios. Also you could find example usage of this library from the Unit Test project AzureProvisiongTest.
