@@ -24,6 +24,19 @@ Now we could have a more elegant way to set up systems like this using **AzurePr
 
 The key idea of AzureProvisioning is to model the set up process of each Azure based cloud system as a DAG (Directed Acyclic Graph). This graph is composed by different Azure services. Each service will be a node in the graph.
 
+The beauty of AzureProvisioning is that it could set up your cloud system in a most efficient way with the shortest time possible. Let's say the set up process of your cloud system is translated to the following DAG:
+
+![Sample DAG](http://scshare.blob.core.windows.net/images/SampleDAG.jpg)
+
+Say we need to create 6 different cloud services in this system. And the dependencies of these services is shown as above. To create service F, we need to create D and E first. To create D, we need to have A created first. To create E, we need to have B and C created first. After this DAG is provided to AzureProvisioning, it will automatically parse the dependencies using topological sort. Then based on the sorting result:
+
+* It will first send creating request for A,B and C to Azure. 
+* Once A is ready, it will immediately send creating request for D. 
+* Once B and C are ready, it will immediately send creating request for E. 
+* Once D and E are ready, it will immediately send creating request for F.
+
+You don't have to worry about when to send which creating request to Azure by yourself. You only need to supply the DAG to AzureProvisioning, and our library will figure out the most efficient way to fire the proper creating request whenever possible.
+
 ## Examples
 We will provide three different examples to demonstrate the idea of a set up DAG.
 
